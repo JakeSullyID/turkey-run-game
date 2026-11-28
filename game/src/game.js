@@ -353,80 +353,103 @@ export class Game {
     }
   }
 
+  // ---- Farm-sign HUD: wooden planks, a mile-marker post and feather
+  // lives. No dark pill, no bar — every fact the old header carried
+  // (score, distance, stage, lives, best) is still here, just hung up
+  // like signs on the farm instead of a leaderboard header.
   drawHud(ctx) {
-    // Top bar
     ctx.save();
-    ctx.fillStyle = 'rgba(58,36,23,0.82)';
+    // Score plank, top-left, hung slightly crooked.
+    ctx.save();
+    ctx.translate(122, 40);
+    ctx.rotate(-0.02);
+    ctx.fillStyle = '#6b4a2f';
+    ctx.strokeStyle = '#3a2417';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(14, 12, 560, 56, 14);
+    ctx.roundRect(-106, -26, 212, 52, 8);
     ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#8a5f3d';
+    ctx.fillRect(-98, -22, 196, 5);
+    ctx.fillStyle = '#3a2417';
+    ctx.beginPath(); ctx.arc(-92, 0, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(92, 0, 3, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = P.cream;
-    ctx.font = '700 24px Georgia, serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(`SCORE ${Math.floor(this.score)}`, 30, 48);
-    ctx.fillStyle = '#ffd23e';
-    ctx.font = '700 24px Georgia, serif';
-    ctx.fillText(`${Math.floor(this.distance)} m`, 250, 48);
+    ctx.font = '700 26px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`SCORE ${Math.floor(this.score)}`, 0, 9);
+    ctx.restore();
+    // Mile-marker post: distance, on its own little sign.
+    ctx.fillStyle = '#5c3a24';
+    ctx.fillRect(252, 34, 8, 40);
+    ctx.fillStyle = '#f7e8c8';
+    ctx.strokeStyle = '#3a2417';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(216, 10, 88, 34, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = P.ink;
+    ctx.font = '700 20px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${Math.floor(this.distance)} m`, 260, 34);
+    // Stage signpost: an arrow-shaped plank pointing down the trail.
+    ctx.save();
+    ctx.translate(452, 34);
+    ctx.fillStyle = '#7c4f26';
+    ctx.strokeStyle = '#3a2417';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-112, -18);
+    ctx.lineTo(88, -18);
+    ctx.lineTo(112, 0);
+    ctx.lineTo(88, 18);
+    ctx.lineTo(-112, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#5c3a24';
+    ctx.fillRect(-104, 18, 8, 16);
     ctx.fillStyle = P.cream;
-    ctx.font = '700 18px Georgia, serif';
-    ctx.fillText(`STAGE ${this.stage.name}`, 400, 47);
-    // Hearts
+    ctx.font = '700 21px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(this.stage.name, 0, 7);
+    ctx.restore();
+    // Lives as golden feathers, top-right; a lost life is a faint feather.
     for (let i = 0; i < 3; i++) {
-      const hx = 1060 + i * 46;
-      ctx.fillStyle = i < this.lives ? P.wattle : 'rgba(255,246,227,0.25)';
-      ctx.beginPath();
-      ctx.moveTo(hx, 52);
-      ctx.bezierCurveTo(hx - 14, 36, hx - 26, 48, hx, 62);
-      ctx.bezierCurveTo(hx + 26, 48, hx + 14, 36, hx, 52);
-      ctx.fill();
+      ctx.save();
+      ctx.translate(1116 + i * 44, 34);
+      ctx.scale(0.55, 0.55);
+      if (i >= this.lives) ctx.globalAlpha = 0.22;
+      drawGoldenFeather(ctx, 0, 0, this.time);
+      ctx.restore();
     }
-    // Best
-    ctx.fillStyle = 'rgba(255,246,227,0.75)';
-    ctx.font = '600 15px Georgia, serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(`BEST ${Math.floor(this.best)}`, 1250, 110);
-    // Farmer proximity bar (bottom)
-    const barX = 340, barW = 600, barY = VIEW_H - 34;
-    ctx.fillStyle = 'rgba(58,36,23,0.72)';
+    // Best score as a stitched farm-record tag under the feathers.
+    ctx.fillStyle = '#f7e8c8';
+    ctx.strokeStyle = '#b89a6a';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(barX - 8, barY - 12, barW + 16, 30, 12);
+    ctx.roundRect(1050, 62, 214, 30, 6);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,246,227,0.25)';
+    ctx.stroke();
+    ctx.strokeStyle = '#d9c08a';
+    ctx.setLineDash([4, 4]);
     ctx.beginPath();
-    ctx.roundRect(barX, barY - 4, barW, 14, 7);
-    ctx.fill();
-    const danger = 1 - this.farmerGap / 560;
-    const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-    grad.addColorStop(0, '#d63c2a');
-    grad.addColorStop(0.5, '#f59e1b');
-    grad.addColorStop(1, '#2e8b8b');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.roundRect(barX, barY - 4, barW * danger, 14, 7);
-    ctx.fill();
-    ctx.font = '700 13px Georgia, serif';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffd23e';
-    ctx.fillText('FARMER', barX - 84, barY + 8);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = P.cream;
-    ctx.fillText('FOREST', barX + barW + 70, barY + 8);
-    // Farmer + turkey markers on the bar
-    const fx = barX + barW * (1 - this.farmerGap / 560) * 0.92;
-    ctx.fillStyle = '#e8b98a';
-    ctx.beginPath(); ctx.arc(Math.max(barX + 6, fx), barY + 3, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = P.hayGold;
-    ctx.beginPath(); ctx.arc(barX + barW - 6, barY + 3, 7, 0, Math.PI * 2); ctx.fill();
-    // Dash meter
-    const dashReady = this.turkey.dashCooldown <= 0;
-    ctx.fillStyle = 'rgba(58,36,23,0.72)';
-    ctx.beginPath();
-    ctx.roundRect(14, VIEW_H - 46, 190, 30, 12);
-    ctx.fill();
-    ctx.fillStyle = dashReady ? '#ffd23e' : 'rgba(255,246,227,0.3)';
-    ctx.font = '700 14px Georgia, serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(dashReady ? '⚡ DASH READY [SHIFT]' : '⚡ DASH…', 28, VIEW_H - 26);
+    ctx.roundRect(1055, 67, 204, 20, 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = P.inkSoft;
+    ctx.font = '700 15px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`FARM RECORD  ${Math.floor(this.best)}`, 1157, 82);
+    // Dash badge: a sunburst circle with a bolt, not a pill.
+    this.drawDashBadge(ctx);
+    // The escape trail along the bottom: a winding dirt path with
+    // milestone signposts, turkey and farmer tokens walking it. It shows
+    // the same two facts as the old bar (how far to the forest gate, how
+    // close the farmer is) without being a straight gradient bar.
+    this.drawTrail(ctx);
     // Stage announcement
     if (this.announceTimer > 0) {
       ctx.globalAlpha = Math.min(1, this.announceTimer);
@@ -448,6 +471,109 @@ export class Game {
       ctx.textAlign = 'center';
       ctx.fillText(this.mutedNote, VIEW_W / 2, VIEW_H - 60);
     }
+    ctx.restore();
+  }
+
+  // Small sunburst badge with a lightning bolt for the dash meter.
+  drawDashBadge(ctx) {
+    const ready = this.turkey.dashCooldown <= 0;
+    const cx = 44, cy = VIEW_H - 32;
+    ctx.save();
+    ctx.fillStyle = ready ? '#ffd23e' : 'rgba(255,246,227,0.28)';
+    ctx.strokeStyle = '#3a2417';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const r = i % 2 === 0 ? 20 : 14;
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = ready ? '#3a2417' : 'rgba(58,36,23,0.5)';
+    ctx.beginPath();
+    ctx.moveTo(cx + 3, cy - 11);
+    ctx.lineTo(cx - 6, cy + 2);
+    ctx.lineTo(cx - 1, cy + 2);
+    ctx.lineTo(cx - 3, cy + 11);
+    ctx.lineTo(cx + 6, cy - 2);
+    ctx.lineTo(cx + 1, cy - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = ready ? '#ffd23e' : 'rgba(255,246,227,0.4)';
+    ctx.font = '700 14px Georgia, serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(ready ? 'DASH [SHIFT]' : 'DASH…', 72, VIEW_H - 27);
+    ctx.restore();
+  }
+
+  // Winding dirt trail with milestone posts; the turkey and farmer walk it.
+  drawTrail(ctx) {
+    const x0 = 200, x1 = 1120, yBase = 686;
+    const px = (t) => x0 + t * (x1 - x0);
+    const py = (t) => yBase + Math.sin(t * Math.PI * 2.2) * 7;
+    ctx.save();
+    // Dirt path: dark edge, then the lighter track.
+    ctx.strokeStyle = '#7c4f26';
+    ctx.lineWidth = 30;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      if (i === 0) ctx.moveTo(px(t), py(t)); else ctx.lineTo(px(t), py(t));
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#c98f4e';
+    ctx.lineWidth = 21;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      if (i === 0) ctx.moveTo(px(t), py(t)); else ctx.lineTo(px(t), py(t));
+    }
+    ctx.stroke();
+    // Footprints trotting along the track.
+    ctx.fillStyle = 'rgba(124,79,38,0.75)';
+    for (let i = 0; i <= 30; i++) {
+      const t = i / 30;
+      const off = (i % 2 === 0 ? -5 : 5);
+      ctx.beginPath();
+      ctx.ellipse(px(t), py(t) + off, 4, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Milestone signposts: farm, barn lane, kitchen, forest gate.
+    const posts = [
+      { t: 0, label: 'FARM' },
+      { t: 0.3, label: 'BARN LANE' },
+      { t: 0.65, label: 'KITCHEN' },
+      { t: 1, label: 'FOREST GATE' },
+    ];
+    ctx.textAlign = 'center';
+    for (const p of posts) {
+      const x = px(p.t), y = py(p.t);
+      ctx.fillStyle = '#5c3a24';
+      ctx.fillRect(x - 2, y - 34, 4, 26);
+      ctx.fillStyle = '#f7e8c8';
+      ctx.strokeStyle = '#3a2417';
+      ctx.lineWidth = 1.5;
+      const w = p.label.length * 7.5 + 12;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - 52, w, 18, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = P.ink;
+      ctx.font = '700 11px Georgia, serif';
+      ctx.fillText(p.label, x, y - 39);
+    }
+    // Tokens: the farmer walks behind, the turkey ahead of him.
+    const turkeyT = Math.min(1, this.distance / ESCAPE_DISTANCE);
+    const farmerT = Math.max(0, (this.distance - this.farmerGap) / ESCAPE_DISTANCE);
+    drawFarmer(ctx, px(farmerT), py(farmerT) + 8, { runPhase: this.time * 11, angry: 1, scale: 0.3 });
+    drawTurkey(ctx, px(turkeyT), py(turkeyT) + 8, {
+      squash: 1, stretch: 1, runPhase: this.turkey.runPhase,
+      sliding: false, airborne: false, blink: this.blink, scale: 0.3,
+    });
     ctx.restore();
   }
 
@@ -478,16 +604,22 @@ export class Game {
     ctx.fillStyle = '#ffe9c4';
     ctx.font = 'italic 600 26px Georgia, serif';
     ctx.fillText('The Great Turkey Escape', 640, 326);
-    // Rules ribbon
-    ctx.fillStyle = 'rgba(58,36,23,0.78)';
+    // Rules notice: a parchment sheet pinned up, not a dark pill.
+    ctx.fillStyle = '#f7e8c8';
+    ctx.strokeStyle = '#d9c08a';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(330, 352, 620, 92, 14);
+    ctx.roundRect(330, 352, 620, 92, 6);
     ctx.fill();
-    ctx.fillStyle = P.cream;
+    ctx.stroke();
+    ctx.fillStyle = '#3a2417';
+    ctx.beginPath(); ctx.arc(346, 366, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(934, 366, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.ink;
     ctx.font = '600 19px Georgia, serif';
     ctx.fillText('Thanksgiving is coming. The farmer is coming faster.', 640, 382);
     ctx.fillText('Dodge the oven and the carving knife — reach the forest!', 640, 410);
-    ctx.fillStyle = '#ffd23e';
+    ctx.fillStyle = '#c07a10';
     ctx.font = '700 19px Georgia, serif';
     ctx.fillText('1000 m to freedom · 3 lives · corn feeds your lead', 640, 434);
     // Start prompt, pulsing
@@ -512,55 +644,90 @@ export class Game {
     ctx.restore();
   }
 
+  // ---- End screen: a run report pinned to the farm notice board.
+  // Same facts as before (result, reason, score, distance, corn,
+  // feathers, best, restart prompt), but told as a little story on
+  // parchment instead of a score table.
   drawEndScreen(ctx, caught) {
     ctx.save();
     // Dim the scene
     ctx.fillStyle = caught ? 'rgba(74,20,12,0.55)' : 'rgba(31,64,32,0.5)';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    // Panel
-    ctx.fillStyle = 'rgba(58,36,23,0.92)';
+    // Wooden notice board
+    ctx.fillStyle = '#6b4a2f';
+    ctx.strokeStyle = '#3a2417';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(290, 96, 700, 470, 22);
+    ctx.roundRect(268, 82, 744, 504, 10);
     ctx.fill();
-    ctx.strokeStyle = caught ? P.wattle : '#ffd23e';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect(290, 96, 700, 470, 22);
     ctx.stroke();
+    ctx.strokeStyle = 'rgba(58,36,23,0.5)';
+    ctx.lineWidth = 2;
+    for (const y of [210, 338, 466]) {
+      ctx.beginPath();
+      ctx.moveTo(276, y);
+      ctx.lineTo(1004, y);
+      ctx.stroke();
+    }
+    // Parchment sheet, pinned on with two nails, tilted a touch.
+    ctx.save();
+    ctx.translate(640, 334);
+    ctx.rotate(-0.012);
+    ctx.fillStyle = '#f7e8c8';
+    ctx.strokeStyle = '#d9c08a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-340, -226, 680, 452, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#3a2417';
+    ctx.beginPath(); ctx.arc(-318, -204, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(318, -204, 5, 0, Math.PI * 2); ctx.fill();
     ctx.textAlign = 'center';
     if (caught) {
-      drawFarmer(ctx, 430, 356, { runPhase: 0, angry: 1 });
-      drawTurkey(ctx, 640, 356, { runPhase: 0, squash: 0.85 });
-      ctx.fillStyle = '#ff8a70';
+      drawFarmer(ctx, -210, 22, { runPhase: 0, angry: 1 });
+      drawTurkey(ctx, 0, 22, { runPhase: 0, squash: 0.85 });
+      ctx.fillStyle = '#d63c2a';
       ctx.font = '700 64px Georgia, serif';
-      ctx.fillText('CAUGHT!', 640, 210);
-      ctx.fillStyle = P.cream;
+      ctx.fillText('CAUGHT!', 0, -124);
+      ctx.fillStyle = P.inkSoft;
       ctx.font = 'italic 600 22px Georgia, serif';
-      ctx.fillText(this.endReason, 640, 252);
+      ctx.fillText(this.endReason, 0, -82);
     } else {
-      drawTurkey(ctx, 640, 330, { runPhase: 0, squash: 1.05 });
-      ctx.fillStyle = '#ffd23e';
+      drawTurkey(ctx, 0, -4, { runPhase: 0, squash: 1.05 });
+      ctx.fillStyle = '#c07a10';
       ctx.font = '700 64px Georgia, serif';
-      ctx.fillText('ESCAPED!', 640, 210);
-      ctx.fillStyle = P.cream;
+      ctx.fillText('ESCAPED!', 0, -124);
+      ctx.fillStyle = P.inkSoft;
       ctx.font = 'italic 600 22px Georgia, serif';
-      ctx.fillText(this.endReason, 640, 252);
+      ctx.fillText(this.endReason, 0, -82);
     }
-    // Stats
-    ctx.fillStyle = '#ffd23e';
+    // The story of the run, not a table.
+    const feathers = this.featherCount === 1 ? '1 golden feather' : `${this.featherCount} golden feathers`;
+    ctx.fillStyle = '#c07a10';
     ctx.font = '700 30px Georgia, serif';
-    ctx.fillText(`SCORE  ${Math.floor(this.score)}`, 640, 400);
-    ctx.fillStyle = P.cream;
+    ctx.fillText(`SCORE  ${Math.floor(this.score)}`, 0, 66);
+    ctx.fillStyle = P.ink;
     ctx.font = '600 21px Georgia, serif';
-    ctx.fillText(`${Math.floor(this.distance)} m run  ·  ${this.cornCount} corn  ·  ${this.featherCount} golden feathers`, 640, 436);
-    ctx.fillText(`BEST  ${Math.floor(this.best)}`, 640, 466);
-    // Restart prompt, pulsing
+    ctx.fillText(`You ran ${Math.floor(this.distance)} m and grabbed ${this.cornCount} corn and ${feathers}.`, 0, 102);
+    ctx.fillStyle = P.inkSoft;
+    ctx.font = 'italic 600 20px Georgia, serif';
+    ctx.fillText(`Farm record stands at ${Math.floor(this.best)}.`, 0, 132);
+    // Restart prompt on a little wooden strip at the foot of the sheet.
     const pulse = 0.65 + Math.sin(this.time * 4) * 0.35;
     ctx.globalAlpha = pulse;
+    ctx.fillStyle = '#6b4a2f';
+    ctx.strokeStyle = '#3a2417';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-215, 154, 430, 42, 8);
+    ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = '#fff6e3';
-    ctx.font = '700 26px Georgia, serif';
-    ctx.fillText('PRESS  R  OR  CLICK  TO  RUN  AGAIN', 640, 522);
+    ctx.font = '700 22px Georgia, serif';
+    ctx.fillText('PRESS  R  OR  CLICK  TO  RUN  AGAIN', 0, 182);
     ctx.globalAlpha = 1;
+    ctx.restore();
     ctx.restore();
   }
 }
