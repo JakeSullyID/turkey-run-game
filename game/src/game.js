@@ -82,6 +82,12 @@ export class Game {
   endRun(caught, reason) {
     this.state = caught ? 'caught' : 'escaped';
     this.endReason = reason;
+    // Clear input queued during the run before the end screen shows: every
+    // jump queues start and R queues restart, and neither is consumed while
+    // playing, so a stale press would restart the run on the very next frame
+    // and the player would never see this screen. The end screen now waits
+    // for a fresh R / Enter / Space / click.
+    this.input.clearQueues();
     this.sound.stopMusic();
     if (caught) this.sound.caughtSting();
     else this.sound.fanfare();

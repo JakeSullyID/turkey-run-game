@@ -42,4 +42,8 @@ export class Input {
   consumeStart() { const v = this.startQueued; this.startQueued = false; return v; }
   consumeRestart() { const v = this.restartQueued; this.restartQueued = false; return v; }
   consumeMute() { const v = this.muteQueued; this.muteQueued = false; return v; }
+  // Drop every queued intent. A jump queues start on every press and nothing
+  // consumes it while playing, so without this the end screen restarts
+  // itself on the next frame from a stale press and the player never sees it.
+  clearQueues() { this.jumpQueued = false; this.dashQueued = false; this.startQueued = false; this.restartQueued = false; }
 }
